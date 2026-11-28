@@ -9,6 +9,7 @@ let activeFilters = { category: [], theme: [] };
 let draftFilters = { category: [], theme: [] };
 let currentProductId = null;
 let currentProductImages = [];
+let shareToastTimeout = null;
 let heroSlides = [];
 let heroSlideIndex = 0;
 let heroAutoplay = null;
@@ -37,7 +38,7 @@ function renderHeroCarousel() {
     .filter((product) => getProductImages(product).length)
     .map((product) => ({
       product,
-      image: `images/products/hero/product-${product.id}.jpg`,
+      image: product.carouselImage || `images/products/hero/product-${product.id}.jpg`,
       fallbackImage: getProductImages(product)[0],
     }));
   for (let index = availableSlides.length - 1; index > 0; index--) {
@@ -173,6 +174,7 @@ function openProductDetails(id) {
   if (!product) return;
 
   currentProductId = id;
+  document.getElementById("detail-share").dataset.productId = String(id);
   currentProductImages = getProductImages(product);
   updateProductDetails(product);
   document.getElementById("detail-quantity").value = 1;
@@ -248,6 +250,16 @@ function addCurrentProductToCart() {
 }
 
 document.getElementById("detail-add").addEventListener("click", addCurrentProductToCart);
+document.querySelectorAll('[data-share-action="native"]').forEach((button) => {
+  button.hidden = typeof navigator.share !== "function";
+});
+document.addEventListener("click", handleProductShareClick);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeProductShareMenus(true);
+});
+document.getElementById("product-dialog").addEventListener("close", () => {
+  closeProductShareMenus();
+});
 document.getElementById("detail-thumbnails").addEventListener("click", (event) => {
   const thumbnail = event.target.closest("button[data-image-index]");
   if (thumbnail) showProductImage(Number(thumbnail.dataset.imageIndex));
@@ -281,6 +293,155 @@ document.getElementById("close-product-filters").addEventListener("click", () =>
 document.getElementById("product-filter-dialog").addEventListener("click", (event) => {
   if (event.target === event.currentTarget) event.currentTarget.close();
 });
+
+function getProductShareUrl(product) {
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
+    throw new Error("Los enlaces para compartir requieren que la tienda esté publicada en un sitio web.");
+  }
+
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.searchParams.set("producto", String(product.id));
+  return url.toString();
+}
+
+function showShareToast(message) {
+  const toast = document.getElementById("detail-share-toast");
+  toast.textContent = message;
+  toast.hidden = false;
+  clearTimeout(shareToastTimeout);
+  shareToastTimeout = setTimeout(() => {
+    toast.hidden = true;
+  }, 2500);
+}
+
+function closeProductShareMenus(restoreFocus = false) {
+  document.querySelectorAll(".product-share-menu:not([hidden])").forEach((menu) => {
+    menu.hidden = true;
+    const toggle = menu.parentElement.querySelector("[data-share-toggle]");
+    if (!toggle) return;
+    toggle.setAttribute("aria-expanded", "false");
+    if (restoreFocus) toggle.focus();
+  });
+}
+
+async function copyProductLink(link) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(link);
+      return;
+    } catch (error) {
+      console.warn("No se pudo usar el portapapeles del navegador; se probará el método alternativo.", error);
+    }
+  }
+
+  if (typeof document.execCommand !== "function") {
+    throw new Error("Este navegador no permite copiar al portapapeles.");
+  }
+
+  const input = document.createElement("textarea");
+  input.value = link;
+  input.setAttribute("readonly", "");
+  input.style.position = "fixed";
+  input.style.opacity = "0";
+  document.body.appendChild(input);
+  let copied = false;
+  try {
+    input.select();
+    copied = document.execCommand("copy");
+  } finally {
+    input.remove();
+  }
+  if (!copied) throw new Error("El navegador rechazó la copia del enlace.");
+}
+
+async function handleProductShareClick(event) {
+  if (!(event.target instanceof Element)) return;
+
+  const toggle = event.target.closest("[data-share-toggle]");
+  if (toggle) {
+    const menu = toggle.parentElement.querySelector(".product-share-menu");
+    if (!menu) return;
+
+    const shouldOpen = menu.hidden;
+    closeProductShareMenus();
+    menu.hidden = !shouldOpen;
+    toggle.setAttribute("aria-expanded", String(shouldOpen));
+    return;
+  }
+
+  const actionButton = event.target.closest("[data-share-action]");
+  if (actionButton) {
+    const shareControl = actionButton.closest(".product-share");
+    const productId = Number(shareControl && shareControl.dataset.productId);
+    const product = products.find((item) => item.id === productId);
+    closeProductShareMenus();
+
+    if (!product) {
+      console.error("No se encontró el producto seleccionado para compartir.", productId);
+      showShareToast("No se pudo encontrar este producto.");
+      return;
+    }
+
+    let link;
+    try {
+      link = getProductShareUrl(product);
+    } catch (error) {
+      console.error(error);
+      showShareToast(error.message);
+      return;
+    }
+
+    if (actionButton.dataset.shareAction === "whatsapp") {
+      const message = `${product.name}: ${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (actionButton.dataset.shareAction === "copy") {
+      try {
+        await copyProductLink(link);
+        showShareToast("Enlace copiado.");
+      } catch (error) {
+        console.error("No se pudo copiar el enlace del producto.", error);
+        showShareToast("No se pudo copiar el enlace. Revisá los permisos del navegador.");
+      }
+      return;
+    }
+
+    if (actionButton.dataset.shareAction === "native") {
+      if (typeof navigator.share !== "function") {
+        showShareToast("El menú nativo no está disponible en este navegador.");
+        return;
+      }
+
+      try {
+        await navigator.share({ title: product.name, text: product.name, url: link });
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("No se pudo abrir el menú nativo para compartir.", error);
+          showShareToast("No se pudo abrir el menú para compartir.");
+        }
+      }
+      return;
+    }
+  }
+
+  if (!event.target.closest(".product-share")) closeProductShareMenus();
+}
+
+function openProductFromUrl() {
+  const productId = new URLSearchParams(window.location.search).get("producto");
+  if (productId === null) return;
+
+  const product = products.find((item) => String(item.id) === productId);
+  if (!product) {
+    console.warn(`No existe un producto con el identificador compartido "${productId}".`);
+    return;
+  }
+
+  openProductDetails(product.id);
+}
 
 document
   .getElementById("product-search-input")
@@ -421,3 +582,4 @@ updateFilterButton();
 renderHeroCarousel();
 window.addEventListener("resize", updateHeroCarousel);
 renderCart();
+openProductFromUrl();

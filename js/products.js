@@ -1356,6 +1356,7 @@ const products = [
       "images/products/f1-50.jpg",
       "images/products/f1-ferrari.jpg",
     ],
+    carouselImage: "images/products/f1-ferr.jpg",
     color: "#efe2b8",
     desc: "",
   },
@@ -1371,6 +1372,7 @@ const products = [
       "images/products/f1-verst.jpg",
       "images/products/f1-max.jpg",
     ],
+    carouselImage: "images/products/f1-verst.jpg",
     color: "#efe2b8",
     desc: "",
   },
@@ -1385,6 +1387,7 @@ const products = [
     images: [
       "images/products/f1-mclaren.jpg"
     ],
+    carouselImage: "images/products/f1-mclaren.jpg",
     color: "#efe2b8",
     desc: "",
   },
