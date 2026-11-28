@@ -84,14 +84,7 @@ function renderHeroCarousel() {
       availableSlides[index],
     ];
   }
-  const featuredSlide =
-    availableSlides.find(({ product }) => product.carouselFeatured) || null;
-  const otherSlides = availableSlides.filter((slide) => slide !== featuredSlide);
-  heroSlides = otherSlides.slice(0, featuredSlide ? 3 : 4);
-  if (featuredSlide) {
-    const position = Math.floor(Math.random() * (heroSlides.length + 1));
-    heroSlides.splice(position, 0, featuredSlide);
-  }
+  heroSlides = availableSlides.slice(0, 4);
 
   const track = document.getElementById("hero-carousel-track");
   const dots = document.getElementById("hero-carousel-dots");
