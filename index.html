@@ -262,6 +262,40 @@ nav a:hover { color: var(--orange); }
   cursor: pointer;
 }
 
+/* Repeated, low-contrast brand text makes casual cropping less effective. */
+.product-image-watermark {
+  position: absolute;
+  inset: -35%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: rgba(30, 42, 58, 0.24);
+  font-size: clamp(10px, 2vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 3.2;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.45);
+  transform: rotate(-24deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-slide img,
+.product-visual img,
+.detail-main-image img,
+.detail-thumbnail img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.detail-thumbnail .product-image-watermark {
+  inset: -25%;
+  font-size: 7px;
+  line-height: 2;
+  letter-spacing: 0;
+}
+
 .hero-slide:focus-visible,
 .carousel-arrow:focus-visible,
 .carousel-dot:focus-visible {
@@ -695,7 +729,7 @@ section {
   object-position: center;
 }
 
-.product-visual span {
+.product-visual > span:not(.product-image-watermark) {
   z-index: 1;
   filter: drop-shadow(0 8px 4px #0002);
   animation: bob 4s ease-in-out infinite;
@@ -1047,6 +1081,7 @@ footer {
 }
 
 .detail-main-image {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 1 / 1;
@@ -1072,6 +1107,7 @@ footer {
 }
 
 .detail-thumbnail {
+  position: relative;
   flex: 0 0 64px;
   width: 64px;
   height: 64px;
@@ -1628,7 +1664,7 @@ footer {
 <script>
 // EDITÁ ESTA LISTA para cambiar nombres, precios, categorías, capacidades, descripciones y emojis.
 // Reemplazá los productos de ejemplo por los que realmente venden.
-// Agregá las fotos en `images`, por ejemplo: ["images/productos/taza-1.jpg", "images/productos/taza-2.jpg"].
+// Conservá los originales en `images/productos` y usá sus copias web optimizadas.
 // `color` es el fondo de cada tarjeta cuando el producto todavía no tiene fotos.
 // Escribí la capacidad como texto, por ejemplo: capacity: "350 ml". Dejala vacía para ocultarla.
 const products = [
@@ -3100,7 +3136,8 @@ function renderProducts() {
         <button class="product-open" type="button" onclick="openProductDetails(${p.id})">
           <div class="product-visual${images.length ? " has-image" : ""}" style="background: ${p.color}">
             ${images.length
-              ? `<img src="${images[0]}" alt="${escapeHtml(p.name)}" loading="lazy">`
+              ? `<img src="${images[0]}" alt="${escapeHtml(p.name)}" loading="lazy" draggable="false">
+                <span class="product-image-watermark" aria-hidden="true">Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore</span>`
               : `<span>${p.emoji || "📦"}</span>`}
           </div>
           <div class="product-info">
@@ -3210,9 +3247,34 @@ function clearProductFilters() {
 }
 
 function getProductImages(product) {
-  if (Array.isArray(product.images)) return product.images.filter(Boolean);
-  return product.image ? [product.image] : [];
+  const images = Array.isArray(product.images)
+    ? product.images.filter(Boolean)
+    : product.image
+      ? [product.image]
+      : [];
+  return images.map((image) => {
+    if (!image.startsWith("images/productos/")) return image;
+    return image
+      .replace("images/productos/", "images/optimized/productos/")
+      .replace(/\.(?:png|jpe?g)$/i, ".jpg");
+  });
 }
+
+const protectedProductImageSelector =
+  ".product-visual img, .hero-slide img, .detail-main-image img, .detail-thumbnail img";
+
+function preventProductImageAction(event) {
+  if (
+    event.target instanceof Element &&
+    event.target.closest(protectedProductImageSelector)
+  ) {
+    event.preventDefault();
+  }
+}
+
+// Keep these restrictions on product images only; surrounding buttons stay interactive.
+document.addEventListener("contextmenu", preventProductImageAction);
+document.addEventListener("dragstart", preventProductImageAction);
 
 function renderHeroCarousel() {
   const availableSlides = products
@@ -3251,7 +3313,9 @@ function renderHeroCarousel() {
             alt="${product.name}"
             style="object-fit: ${product.heroFit || "contain"}"
             loading="${index === 0 ? "eager" : "lazy"}"
+            draggable="false"
           >
+          <span class="product-image-watermark" aria-hidden="true">Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore</span>
         </button>`,
     )
     .join("");
@@ -3377,7 +3441,8 @@ function renderProductGallery(product) {
           aria-label="Ver foto ${index + 1} de ${product.name}"
           aria-pressed="${index === 0}"
         >
-          <img src="${image}" alt="" loading="lazy">
+          <img src="${image}" alt="" loading="lazy" draggable="false">
+          <span class="product-image-watermark" aria-hidden="true">Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore</span>
         </button>`,
     )
     .join("");
@@ -3390,7 +3455,8 @@ function showProductImage(index) {
 
   const product = products.find((item) => item.id === currentProductId);
   document.getElementById("detail-main-image").innerHTML =
-    `<img src="${image}" alt="Foto ${index + 1} de ${product.name}">`;
+    `<img src="${image}" alt="Foto ${index + 1} de ${product.name}" draggable="false">
+     <span class="product-image-watermark" aria-hidden="true">Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore</span>`;
   document.querySelectorAll(".detail-thumbnail").forEach((button, buttonIndex) => {
     const active = buttonIndex === index;
     button.classList.toggle("active", active);
