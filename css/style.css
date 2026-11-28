@@ -326,7 +326,7 @@ nav a:hover { color: var(--orange); }
   width: 72%;
   height: 100%;
   object-fit: contain;
-  object-position: left center;
+  object-position: center;
 }
 
 .carousel-arrow {

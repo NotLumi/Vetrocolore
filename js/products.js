@@ -1447,7 +1447,7 @@ function renderProducts() {
         <button class="product-open" type="button" onclick="openProductDetails(${p.id})">
           <div class="product-visual${images.length ? " has-image" : ""}" style="background: ${p.color}">
             ${images.length
-              ? `<img src="${images[0]}" alt="${escapeHtml(p.name)}" loading="lazy" draggable="false">
+              ? `<img src="${images[0]}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async" draggable="false">
                 <span class="product-image-watermark" aria-hidden="true">Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore</span>`
               : `<span>${p.emoji || "📦"}</span>`}
           </div>
@@ -1563,11 +1563,23 @@ function getProductImages(product) {
     : product.image
       ? [product.image]
       : [];
-  return images.map((image) => {
-    if (!image.startsWith("images/productos/")) return image;
-    return image
+  return images.map(getOptimizedImagePath);
+}
+
+function getOptimizedImagePath(image) {
+  const queryIndex = image.indexOf("?");
+  const query = queryIndex < 0 ? "" : image.slice(queryIndex);
+  let sourcePath = queryIndex < 0 ? image : image.slice(0, queryIndex);
+
+  if (sourcePath.startsWith("images/productos/")) {
+    sourcePath = sourcePath
       .replace("images/productos/", "images/products/")
       .replace(/\.(?:png|jpe?g)$/i, ".jpg");
-  });
+  }
+  if (!sourcePath.startsWith("images/products/")) return image;
+
+  return sourcePath
+    .replace("images/products/", "images/optimized/productos/")
+    .replace(/\.(?:png|jpe?g)$/i, ".jpg") + query;
 }
 

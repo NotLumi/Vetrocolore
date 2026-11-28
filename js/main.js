@@ -74,7 +74,11 @@ function renderHeroCarousel() {
     .filter((product) => getProductImages(product).length)
     .map((product) => ({
       product,
-      image: product.carouselImage || `images/products/hero/product-${product.id}.jpg`,
+      image: getOptimizedImagePath(
+        product.carouselImage ||
+          product.heroImage ||
+          `images/products/hero/product-${product.id}.jpg`,
+      ),
       fallbackImage: getProductImages(product)[0],
     }));
   for (let index = availableSlides.length - 1; index > 0; index--) {
@@ -107,6 +111,8 @@ function renderHeroCarousel() {
             alt="${product.name}"
             style="object-fit: ${product.heroFit || "contain"}"
             loading="${index === 0 ? "eager" : "lazy"}"
+            decoding="async"
+            fetchpriority="${index === 0 ? "high" : "auto"}"
             draggable="false"
             data-fallback-src="${fallbackImage}"
           >
@@ -248,7 +254,7 @@ function renderProductGallery(product) {
           aria-label="Ver foto ${index + 1} de ${product.name}"
           aria-pressed="${index === 0}"
         >
-          <img src="${image}" alt="" loading="lazy" draggable="false">
+          <img src="${image}" alt="" loading="lazy" decoding="async" draggable="false">
           <span class="product-image-watermark" aria-hidden="true">Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore</span>
         </button>`,
     )
