@@ -3282,6 +3282,7 @@ function renderHeroCarousel() {
     .map((product) => ({
       product,
       image: `images/productos/hero/product-${product.id}.jpg`,
+      fallbackImage: getProductImages(product)[0],
     }));
   for (let index = availableSlides.length - 1; index > 0; index--) {
     const randomIndex = Math.floor(Math.random() * (index + 1));
@@ -3301,7 +3302,7 @@ function renderHeroCarousel() {
 
   track.innerHTML = heroSlides
     .map(
-      ({ product, image }, index) => `
+      ({ product, image, fallbackImage }, index) => `
         <button
           class="hero-slide${index === 0 ? " active" : ""}"
           type="button"
@@ -3314,11 +3315,24 @@ function renderHeroCarousel() {
             style="object-fit: ${product.heroFit || "contain"}"
             loading="${index === 0 ? "eager" : "lazy"}"
             draggable="false"
+            data-fallback-src="${fallbackImage}"
           >
           <span class="product-image-watermark" aria-hidden="true">Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore<br>Vetro Colore · Vetro Colore</span>
         </button>`,
     )
     .join("");
+  track.querySelectorAll(".hero-slide img").forEach((image) => {
+    image.addEventListener(
+      "error",
+      () => {
+        const fallbackImage = image.dataset.fallbackSrc;
+        if (!fallbackImage) return;
+        console.warn(`No se pudo cargar ${image.getAttribute("src")}; se usará la foto optimizada del producto.`);
+        image.src = fallbackImage;
+      },
+      { once: true },
+    );
+  });
   dots.innerHTML = heroSlides
     .map(
       ({ product }, index) => `
