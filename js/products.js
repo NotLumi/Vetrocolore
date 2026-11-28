@@ -916,6 +916,7 @@ const products = [
     images: [
       "images/products/inter-miami.jpg"
     ],
+    carouselImage: "images/products/inter-miami.jpg",
     color: "#efe2b8",
     desc: "Freedom to Dream",
   },

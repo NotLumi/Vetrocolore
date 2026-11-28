@@ -296,7 +296,9 @@ document.getElementById("product-filter-dialog").addEventListener("click", (even
 
 function getProductShareUrl(product) {
   if (window.location.protocol !== "http:" && window.location.protocol !== "https:") {
-    throw new Error("Los enlaces para compartir requieren que la tienda esté publicada en un sitio web.");
+    throw new Error(
+      "Para compartir, abrí la tienda desde su URL publicada (HTTPS); un archivo local no se puede abrir desde otros dispositivos."
+    );
   }
 
   const url = new URL(window.location.href);
