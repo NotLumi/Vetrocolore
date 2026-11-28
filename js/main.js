@@ -3,6 +3,8 @@
 const WHATSAPP_NUMBER = "5491145260854";
 // Escribí el usuario de Instagram sin @, por ejemplo: "vetrocolore".
 const INSTAGRAM_USERNAME = "vetro.colore";
+const THEME_STORAGE_KEY = "vetrocolore-theme";
+const themeToggle = document.getElementById("theme-toggle");
 let cart = [];
 let productSearchQuery = "";
 let activeFilters = { category: [], theme: [] };
@@ -12,6 +14,41 @@ let currentProductImages = [];
 let heroSlides = [];
 let heroSlideIndex = 0;
 let heroAutoplay = null;
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  const label = isDark ? "Activar modo claro" : "Activar modo oscuro";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.title = label;
+  themeToggle.textContent = isDark ? "☀" : "☾";
+}
+
+function getSavedTheme() {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY);
+  } catch (error) {
+    console.warn("No se pudo leer el tema guardado; se usará el tema claro.", error);
+    return null;
+  }
+}
+
+function saveTheme(theme) {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (error) {
+    console.warn("No se pudo guardar el tema seleccionado.", error);
+  }
+}
+
+applyTheme(getSavedTheme() === "dark" ? "dark" : "light");
+themeToggle.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(theme);
+  saveTheme(theme);
+});
+
 const money = (n) =>
   new Intl.NumberFormat("es-AR", {
     style: "currency",

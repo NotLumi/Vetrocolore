@@ -107,6 +107,31 @@ nav a:hover { color: var(--orange); }
   color: white;
 }
 
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e9ddc9;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-2px);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
 .cart-btn:hover,
 .btn:hover {
   transform: translateY(-3px);
@@ -1267,6 +1292,10 @@ footer {
     display: none;
   }
 
+  .nav {
+    gap: 10px;
+  }
+
   .brand {
     font-size: 1.1rem;
   }
@@ -1411,4 +1440,146 @@ footer {
   .about-art {
     min-height: 220px;
   }
+}
+
+@media (max-width: 360px) {
+  .nav {
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: 0.95rem;
+  }
+
+  .logo {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .theme-toggle {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .cart-btn {
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cream: #0c0c0c;
+  --ink: #f2f2f2;
+  --green: #333333;
+  --yellow: #555555;
+  --pink: #292929;
+  --card: #1a1a1a;
+}
+
+:root[data-theme="dark"] header {
+  background: rgba(10, 10, 10, 0.94);
+  border-bottom-color: #363636;
+}
+
+:root[data-theme="dark"] .theme-toggle {
+  border-color: #444444;
+}
+
+:root[data-theme="dark"] .hero-copy {
+  background: #181818;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .hero-copy .eyebrow {
+  color: #fff;
+}
+
+:root[data-theme="dark"] .eyebrow {
+  background: #303030;
+}
+
+:root[data-theme="dark"] .hero p,
+:root[data-theme="dark"] .hero-feature-price,
+:root[data-theme="dark"] .section-head p,
+:root[data-theme="dark"] .products-empty,
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] .desc,
+:root[data-theme="dark"] .about p,
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .small-note,
+:root[data-theme="dark"] .detail-description {
+  color: #bdbdbd;
+}
+
+:root[data-theme="dark"] .filter-open,
+:root[data-theme="dark"] .filter,
+:root[data-theme="dark"] .filter-clear,
+:root[data-theme="dark"] .product-search input,
+:root[data-theme="dark"] .detail-quantity input {
+  border-color: #555555;
+}
+
+:root[data-theme="dark"] .product-search input::placeholder {
+  color: #a6a6a6;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .detail-quantity input {
+  background: #1a1a1a;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .filter-dialog {
+  border-color: #555555;
+  background: #161616;
+}
+
+:root[data-theme="dark"] .filter-dialog-close,
+:root[data-theme="dark"] .filter-clear,
+:root[data-theme="dark"] .pill,
+:root[data-theme="dark"] .close {
+  background: #292929;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .filter-option-group {
+  border-bottom-color: #363636;
+}
+
+:root[data-theme="dark"] .product {
+  border-color: #363636;
+}
+
+:root[data-theme="dark"] .about {
+  background: #141414;
+}
+
+:root[data-theme="dark"] .cart-line {
+  border-bottom-color: #363636;
+}
+
+:root[data-theme="dark"] .toast {
+  background: #080808;
+  color: #f2f2f2;
+}
+
+:root[data-theme="dark"] .detail-gallery {
+  background: #171717;
+}
+
+:root[data-theme="dark"] .detail-add:hover {
+  background: #444444;
+}
+
+:root[data-theme="dark"] .contact-card .btn {
+  color: #1e2a3a;
+}
+
+:root[data-theme="dark"] #contact-link,
+:root[data-theme="dark"] #instagram-link {
+  color: #1e2a3a;
 }
