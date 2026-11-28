@@ -794,72 +794,6 @@ section {
   color: white;
 }
 
-.product-share {
-  position: relative;
-}
-
-.share-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: 1px solid #eee3d2;
-  border-radius: 50%;
-  background: var(--cream);
-  color: var(--ink);
-  box-shadow: 0 2px 8px #26372c20;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.share-trigger:hover,
-.share-trigger:focus-visible {
-  outline: 2px solid var(--orange);
-  outline-offset: 2px;
-}
-
-.product-share-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 20;
-  display: grid;
-  width: min(172px, calc(100vw - 24px));
-  box-sizing: border-box;
-  gap: 2px;
-  padding: 6px;
-  border: 1px solid #eee3d2;
-  border-radius: 12px;
-  background: var(--card);
-  box-shadow: 0 10px 28px #26372c24;
-}
-
-.product-share-menu[hidden] {
-  display: none;
-}
-
-.share-option {
-  width: 100%;
-  padding: 9px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.share-option:hover,
-.share-option:focus-visible {
-  outline: none;
-  background: #f4e8d4;
-}
-
 .about { background: #f4e8d4; }
 
 .about-grid {
@@ -1107,16 +1041,6 @@ footer {
 
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-.detail-share-toast {
-  color: var(--green);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.detail-share-toast[hidden] {
-  display: none;
-}
-
 .product-dialog {
   width: min(900px, calc(100vw - 32px));
   max-width: none;
@@ -1277,27 +1201,6 @@ footer {
 
 .detail-add:hover {
   background: #1f4934;
-}
-
-.detail-share {
-  width: 100%;
-}
-
-.detail-share-trigger {
-  width: 100%;
-  height: auto;
-  min-height: 42px;
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-.detail-share .product-share-menu {
-  top: auto;
-  right: 0;
-  bottom: calc(100% + 8px);
-  left: 0;
-  width: auto;
-  min-width: 0;
 }
 
 @media (max-width: 600px) {
