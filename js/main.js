@@ -195,12 +195,35 @@ function openProductDetails(id) {
   document.getElementById("product-dialog").showModal();
 }
 
+function slugify(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function getProductSlug(product) {
+  const isCup = /^tazas?\s+/i.test(product.category);
+  const type = slugify(product.category.replace(/^tazas?\s+/i, "")).replace(/s$/, "");
+  return `${isCup ? "taza-" : ""}${type}-${slugify(product.name)}`;
+}
+
+function findProductFromHash(hash) {
+  const legacyId = hash.match(/^#producto-(\d+)$/);
+  if (legacyId) return products.find((product) => product.id === Number(legacyId[1]));
+
+  const slug = hash.slice(1);
+  return products.find((product) => getProductSlug(product) === slug);
+}
+
 async function shareProduct(id) {
   const product = products.find((item) => item.id === id);
   if (!product) return;
 
   const url = new URL(window.location.href);
-  url.hash = `producto-${product.id}`;
+  url.hash = getProductSlug(product);
   const shareData = {
     title: `${product.name} | Vetro Colore`,
     text: product.desc,
@@ -459,13 +482,17 @@ document.getElementById("instagram-link").addEventListener("click", (e) => {
 
 history.scrollRestoration = "manual";
 window.addEventListener("pageshow", () => {
-  const sharedProduct = window.location.hash.match(/^#producto-(\d+)$/);
+  const sharedProduct = findProductFromHash(window.location.hash);
   if (window.location.hash) {
     history.replaceState(null, "", window.location.pathname + window.location.search);
   }
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
-  if (sharedProduct) openProductDetails(Number(sharedProduct[1]));
+  if (sharedProduct) openProductDetails(sharedProduct.id);
+});
+window.addEventListener("hashchange", () => {
+  const sharedProduct = findProductFromHash(window.location.hash);
+  if (sharedProduct) openProductDetails(sharedProduct.id);
 });
 
 document.getElementById("year").textContent = new Date().getFullYear();
