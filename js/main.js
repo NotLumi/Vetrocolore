@@ -3,8 +3,6 @@
 const WHATSAPP_NUMBER = "5491145260854";
 // Escribí el usuario de Instagram sin @, por ejemplo: "vetrocolore".
 const INSTAGRAM_USERNAME = "vetro.colore";
-const THEME_STORAGE_KEY = "vetrocolore-theme";
-const themeToggle = document.getElementById("theme-toggle");
 const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 let cart = [];
 let productSearchQuery = "";
@@ -16,46 +14,12 @@ let heroSlides = [];
 let heroSlideIndex = 0;
 let heroAutoplay = null;
 
-function applyTheme(theme) {
-  const isDark = theme === "dark";
-  const label = isDark ? "Activar modo claro" : "Activar modo oscuro";
+function applySystemTheme(isDark) {
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
-  themeToggle.setAttribute("aria-pressed", String(isDark));
-  themeToggle.setAttribute("aria-label", label);
-  themeToggle.title = label;
-  themeToggle.textContent = isDark ? "☀" : "☾";
 }
 
-function getSavedTheme() {
-  try {
-    const theme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return theme === "dark" || theme === "light" ? theme : null;
-  } catch (error) {
-    console.warn("No se pudo leer el tema guardado; se usará la preferencia del navegador.", error);
-    return null;
-  }
-}
-
-function saveTheme(theme) {
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch (error) {
-    console.warn("No se pudo guardar el tema seleccionado.", error);
-  }
-}
-
-let savedTheme = getSavedTheme();
-applyTheme(savedTheme || (systemTheme.matches ? "dark" : "light"));
-systemTheme.addEventListener("change", (event) => {
-  if (savedTheme === null) applyTheme(event.matches ? "dark" : "light");
-});
-
-themeToggle.addEventListener("click", () => {
-  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  savedTheme = theme;
-  applyTheme(theme);
-  saveTheme(theme);
-});
+applySystemTheme(systemTheme.matches);
+systemTheme.addEventListener("change", (event) => applySystemTheme(event.matches));
 
 const money = (n) =>
   new Intl.NumberFormat("es-AR", {
@@ -231,6 +195,37 @@ function openProductDetails(id) {
   document.getElementById("product-dialog").showModal();
 }
 
+async function shareProduct(id) {
+  const product = products.find((item) => item.id === id);
+  if (!product) return;
+
+  const url = new URL(window.location.href);
+  url.hash = `producto-${product.id}`;
+  const shareData = {
+    title: `${product.name} | Vetro Colore`,
+    text: product.desc,
+    url: url.href,
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.warn("No se pudo abrir el menú para compartir.", error);
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(url.href);
+    showToast("Enlace copiado");
+  } catch (error) {
+    console.warn("No se pudo copiar el enlace del producto.", error);
+    window.prompt("Copiá el enlace del producto:", url.href);
+  }
+}
+
 function updateProductDetails(product) {
   document.getElementById("detail-category").textContent = product.category;
   document.getElementById("detail-name").textContent = product.name;
@@ -346,7 +341,12 @@ function addToCart(id, quantity = 1) {
   else cart.push({ id, qty: quantity });
 
   renderCart();
+  showToast("¡Agregado al carrito!");
+}
+
+function showToast(message) {
   const toast = document.getElementById("toast");
+  toast.textContent = message;
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 1500);
 }
@@ -459,11 +459,13 @@ document.getElementById("instagram-link").addEventListener("click", (e) => {
 
 history.scrollRestoration = "manual";
 window.addEventListener("pageshow", () => {
+  const sharedProduct = window.location.hash.match(/^#producto-(\d+)$/);
   if (window.location.hash) {
     history.replaceState(null, "", window.location.pathname + window.location.search);
   }
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
+  if (sharedProduct) openProductDetails(Number(sharedProduct[1]));
 });
 
 document.getElementById("year").textContent = new Date().getFullYear();

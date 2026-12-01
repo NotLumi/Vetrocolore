@@ -107,31 +107,6 @@ nav a:hover { color: var(--orange); }
   color: white;
 }
 
-.theme-toggle {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid #e9ddc9;
-  border-radius: 50%;
-  background: var(--cream);
-  color: var(--ink);
-  font-size: 1.25rem;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
-}
-
-.theme-toggle:hover {
-  transform: translateY(-2px);
-}
-
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--orange);
-  outline-offset: 2px;
-}
-
 .cart-btn:hover,
 .btn:hover {
   transform: translateY(-3px);
@@ -813,6 +788,47 @@ section {
   cursor: pointer;
 }
 
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.product-share {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #d9cfbd;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.product-share svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.product-share:hover {
+  transform: translateY(-2px);
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.product-share:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
 .add:hover {
   transform: rotate(90deg);
   background: var(--orange);
@@ -1458,12 +1474,6 @@ footer {
     height: 36px;
   }
 
-  .theme-toggle {
-    flex-basis: 36px;
-    width: 36px;
-    height: 36px;
-  }
-
   .cart-btn {
     padding: 10px 12px;
     font-size: 0.88rem;
@@ -1483,10 +1493,6 @@ footer {
 :root[data-theme="dark"] header {
   background: rgba(10, 10, 10, 0.94);
   border-bottom-color: #363636;
-}
-
-:root[data-theme="dark"] .theme-toggle {
-  border-color: #444444;
 }
 
 :root[data-theme="dark"] .hero-copy {
@@ -1518,6 +1524,7 @@ footer {
 :root[data-theme="dark"] .filter-open,
 :root[data-theme="dark"] .filter,
 :root[data-theme="dark"] .filter-clear,
+:root[data-theme="dark"] .product-share,
 :root[data-theme="dark"] .product-search input,
 :root[data-theme="dark"] .detail-quantity input {
   border-color: #555555;

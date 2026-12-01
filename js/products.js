@@ -1460,7 +1460,23 @@ function renderProducts() {
         <div class="product-purchase">
           <div class="buy-row">
             <div class="price">${money(p.price)}</div>
-            <button class="add" aria-label="Agregar ${escapeHtml(p.name)}" onclick="addToCart(${p.id})">+</button>
+            <div class="product-actions">
+              <button
+                class="product-share"
+                type="button"
+                aria-label="Compartir ${escapeHtml(p.name)}"
+                title="Compartir producto"
+                onclick="shareProduct(${p.id})"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"></path>
+                </svg>
+              </button>
+              <button class="add" aria-label="Agregar ${escapeHtml(p.name)}" onclick="addToCart(${p.id})">+</button>
+            </div>
           </div>
         </div>
       </article>`;
