@@ -5,6 +5,7 @@ const WHATSAPP_NUMBER = "5491145260854";
 const INSTAGRAM_USERNAME = "vetro.colore";
 const THEME_STORAGE_KEY = "vetrocolore-theme";
 const themeToggle = document.getElementById("theme-toggle");
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 let cart = [];
 let productSearchQuery = "";
 let activeFilters = { category: [], theme: [] };
@@ -27,9 +28,10 @@ function applyTheme(theme) {
 
 function getSavedTheme() {
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY);
+    const theme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return theme === "dark" || theme === "light" ? theme : null;
   } catch (error) {
-    console.warn("No se pudo leer el tema guardado; se usará el tema claro.", error);
+    console.warn("No se pudo leer el tema guardado; se usará la preferencia del navegador.", error);
     return null;
   }
 }
@@ -42,9 +44,15 @@ function saveTheme(theme) {
   }
 }
 
-applyTheme(getSavedTheme() === "dark" ? "dark" : "light");
+let savedTheme = getSavedTheme();
+applyTheme(savedTheme || (systemTheme.matches ? "dark" : "light"));
+systemTheme.addEventListener("change", (event) => {
+  if (savedTheme === null) applyTheme(event.matches ? "dark" : "light");
+});
+
 themeToggle.addEventListener("click", () => {
   const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  savedTheme = theme;
   applyTheme(theme);
   saveTheme(theme);
 });
